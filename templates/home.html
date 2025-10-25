@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Smart Academic Resource Finder{% endblock %}
+
+{% block content %}
+<div class="space-y-12">
+    <!-- Hero Section -->
+    <div class="text-center relative">
+        <div class="absolute inset-0 bg-gradient-to-r from-primary-500/20 to-accent-500/20 blur-3xl -z-10"></div>
+        <h1 class="text-5xl md:text-6xl font-bold text-gradient mb-6 animate-float">
+            Discover Academic Resources
+        </h1>
+        <p class="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Unlock knowledge from multiple sources including Google, YouTube, arXiv, and Semantic Scholar with our AI-powered search engine
+        </p>
+        <div class="mt-8 flex justify-center space-x-2">
+            <div class="w-2 h-2 bg-primary-400 rounded-full animate-pulse"></div>
+            <div class="w-2 h-2 bg-accent-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="glass-dark rounded-3xl shadow-glass p-8 max-w-5xl mx-auto border border-primary-500/20">
+        <form method="GET" action="{% url 'search' %}" class="space-y-6">
+            <div class="relative group">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ query }}"
+                    placeholder="Search any academic topic…"
+                    class="w-full px-6 py-4 pl-14 bg-dark-800/50 border border-primary-500/30 rounded-2xl focus:ring-2 focus:ring-primary-400 focus:border-primary-400 text-lg text-white placeholder-gray-400 transition-all duration-300 focus:shadow-glow backdrop-blur-sm"
+                    aria-label="Search academic resources"
+                    required
+                >
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg class="h-6 w-6 text-primary-400 group-focus-within:text-primary-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-primary-500/20 to-accent-500/20 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -z-10 blur"></div>
+            </div>
+
+            <div class="flex justify-center">
+                <button type="submit" class="bg-gradient-to-r from-primary-500 to-accent-500 text-white px-10 py-4 rounded-2xl font-semibold hover:from-primary-600 hover:to-accent-600 transition-all duration-300 text-lg shadow-glow hover:shadow-glow-lg transform hover:scale-105">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Search Now
+                    </span>
+                </button>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap gap-3 justify-center">
+                <a href="{% url 'search' %}?q={{ query }}&type=all" 
+                   class="px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 {% if filter == 'all' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-glow{% else %}glass border border-primary-500/30 text-gray-300 hover:text-white hover:border-primary-400/50 hover:shadow-glow{% endif %}">
+                    ✨ All
+                </a>
+                <a href="{% url 'search' %}?q={{ query }}&type=article" 
+                   class="px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 {% if filter == 'article' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-glow{% else %}glass border border-primary-500/30 text-gray-300 hover:text-white hover:border-primary-400/50 hover:shadow-glow{% endif %}">
+                    📄 Articles
+                </a>
+                <a href="{% url 'search' %}?q={{ query }}&type=video" 
+                   class="px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 {% if filter == 'video' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-glow{% else %}glass border border-primary-500/30 text-gray-300 hover:text-white hover:border-primary-400/50 hover:shadow-glow{% endif %}">
+                    🎥 Videos
+                </a>
+                <a href="{% url 'search' %}?q={{ query }}&type=paper" 
+                   class="px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 {% if filter == 'paper' %}bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-glow{% else %}glass border border-primary-500/30 text-gray-300 hover:text-white hover:border-primary-400/50 hover:shadow-glow{% endif %}">
+                    📋 Papers
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+        <div class="glass border border-red-400/30 text-red-300 px-6 py-4 rounded-xl max-w-4xl mx-auto shadow-glow">
+            <div class="flex items-center">
+                <svg class="w-6 h-6 mr-3 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <span class="font-medium">{{ error }}</span>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Loading State -->
+    {% if loading %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for i in "123456789" %}
+                <div class="glass-dark rounded-2xl p-6 border border-primary-500/20">
+                    <div class="animate-pulse">
+                        <div class="h-6 bg-gradient-to-r from-primary-500/30 to-accent-500/30 rounded-lg w-3/4 mb-4 animate-shimmer"></div>
+                        <div class="space-y-3 mb-6">
+                            <div class="h-4 bg-gray-600/30 rounded-lg animate-shimmer"></div>
+                            <div class="h-4 bg-gray-600/30 rounded-lg w-5/6 animate-shimmer"></div>
+                            <div class="h-4 bg-gray-600/30 rounded-lg w-4/6 animate-shimmer"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="h-6 bg-gray-600/30 rounded-full w-20 animate-shimmer"></div>
+                            <div class="h-10 bg-primary-500/30 rounded-xl w-24 animate-shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Results Grid -->
+        {% if results %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for result in results %}
+                    <div class="glass-dark rounded-2xl shadow-glass hover:shadow-glow-lg transition-all duration-500 p-6 border border-primary-500/20 hover:border-primary-400/40 group hover:scale-105">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold
+                                {% if result.resource_type == 'article' %}bg-blue-500/20 text-blue-300 border border-blue-400/30
+                                {% elif result.resource_type == 'video' %}bg-red-500/20 text-red-300 border border-red-400/30
+                                {% else %}bg-green-500/20 text-green-300 border border-green-400/30{% endif %}">
+                                {% if result.resource_type == 'article' %}📄
+                                {% elif result.resource_type == 'video' %}🎥
+                                {% else %}📋{% endif %}
+                                {{ result.resource_type|title }}
+                            </span>
+                            
+                            {% if user.is_authenticated %}
+                                {% if result.is_local and result.id in bookmarked_ids %}
+                                    <form method="POST" action="{% url 'remove_bookmark' %}" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="resource_id" value="{{ result.id }}">
+                                        <button type="submit" class="text-accent-400 hover:text-accent-300 transition-colors p-2 rounded-lg hover:bg-accent-500/10" title="Remove bookmark">
+                                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                                <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="{% url 'add_bookmark' %}" class="inline">
+                                        {% csrf_token %}
+                                        {% if result.is_local %}
+                                            <input type="hidden" name="resource_id" value="{{ result.id }}">
+                                        {% else %}
+                                            <input type="hidden" name="title" value="{{ result.title }}">
+                                            <input type="hidden" name="summary" value="{{ result.summary }}">
+                                            <input type="hidden" name="link" value="{{ result.link }}">
+                                            <input type="hidden" name="source" value="{{ result.source }}">
+                                            <input type="hidden" name="resource_type" value="{{ result.resource_type }}">
+                                        {% endif %}
+                                        <button type="submit" class="text-gray-400 hover:text-accent-400 transition-colors p-2 rounded-lg hover:bg-accent-500/10" title="Add bookmark">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-white mb-3 line-clamp-2 group-hover:text-primary-300 transition-colors">
+                            {{ result.title }}
+                        </h3>
+                        
+                        <p class="text-gray-400 text-sm mb-6 line-clamp-3 leading-relaxed">
+                            {{ result.summary }}
+                        </p>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500 font-medium px-2 py-1 bg-dark-700/50 rounded-lg">{{ result.source }}</span>
+                            <a href="{{ result.link }}" 
+                               target="_blank" 
+                               rel="noopener noreferrer"
+                               class="bg-gradient-to-r from-primary-500 to-accent-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:from-primary-600 hover:to-accent-600 transition-all duration-300 shadow-glow hover:shadow-glow-lg transform hover:scale-105">
+                                <span class="flex items-center">
+                                    View
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if results.has_other_pages %}
+                <div class="flex justify-center mt-12">
+                    <nav class="flex items-center space-x-4">
+                        {% if results.has_previous %}
+                            <a href="?q={{ query }}&type={{ filter }}&page={{ results.previous_page_number }}" 
+                               class="glass border border-primary-500/30 px-4 py-2 text-sm font-medium text-gray-300 rounded-xl hover:text-white hover:border-primary-400/50 hover:shadow-glow transition-all duration-300">
+                                ← Previous
+                            </a>
+                        {% endif %}
+                        
+                        <span class="glass border border-primary-500/30 px-4 py-2 text-sm font-medium text-primary-300 rounded-xl">
+                            Page {{ results.number }} of {{ results.paginator.num_pages }}
+                        </span>
+                        
+                        {% if results.has_next %}
+                            <a href="?q={{ query }}&type={{ filter }}&page={{ results.next_page_number }}" 
+                               class="glass border border-primary-500/30 px-4 py-2 text-sm font-medium text-gray-300 rounded-xl hover:text-white hover:border-primary-400/50 hover:shadow-glow transition-all duration-300">
+                                Next →
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-20">
+                <div class="text-8xl mb-8 animate-float">🔍</div>
+                <h3 class="text-2xl font-semibold text-white mb-4">
+                    {% if query %}
+                        No results found for "{{ query }}"
+                    {% else %}
+                        Ready to explore?
+                    {% endif %}
+                </h3>
+                <p class="text-gray-400 text-lg max-w-md mx-auto">
+                    {% if query %}
+                        Try adjusting your search terms or explore different resource types
+                    {% else %}
+                        Enter a topic above to discover academic resources from multiple sources
+                    {% endif %}
+                </p>
+                {% if not query %}
+                    <div class="mt-8 flex justify-center space-x-4 text-sm text-gray-500">
+                        <span class="flex items-center"><span class="w-2 h-2 bg-primary-400 rounded-full mr-2"></span>AI-Powered</span>
+                        <span class="flex items-center"><span class="w-2 h-2 bg-accent-400 rounded-full mr-2"></span>Multi-Source</span>
+                        <span class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>Real-time</span>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

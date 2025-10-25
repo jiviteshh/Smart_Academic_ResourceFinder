@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookmarks - Smart Academic Resource Finder{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+    <!-- Header -->
+    <div class="text-center relative">
+        <div class="absolute inset-0 bg-gradient-to-r from-accent-500/20 to-primary-500/20 blur-3xl -z-10"></div>
+        <h1 class="text-4xl font-bold text-gradient mb-4 animate-float">
+            📚 My Bookmarks
+        </h1>
+        <p class="text-lg text-gray-300">
+            Your curated collection of academic resources
+        </p>
+        <div class="mt-4 flex justify-center space-x-2">
+            <div class="w-1.5 h-1.5 bg-accent-400 rounded-full animate-pulse"></div>
+            <div class="w-1.5 h-1.5 bg-primary-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+            <div class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+        </div>
+    </div>
+
+    {% if bookmarks %}
+        <!-- Bookmarks Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for bookmark in bookmarks %}
+                <div class="glass-dark rounded-2xl shadow-glass hover:shadow-glow-lg transition-all duration-500 p-6 border border-accent-500/20 hover:border-accent-400/40 group hover:scale-105">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold
+                            {% if bookmark.resource.resource_type == 'article' %}bg-blue-500/20 text-blue-300 border border-blue-400/30
+                            {% elif bookmark.resource.resource_type == 'video' %}bg-red-500/20 text-red-300 border border-red-400/30
+                            {% else %}bg-green-500/20 text-green-300 border border-green-400/30{% endif %}">
+                            {% if bookmark.resource.resource_type == 'article' %}📄
+                            {% elif bookmark.resource.resource_type == 'video' %}🎥
+                            {% else %}📋{% endif %}
+                            {{ bookmark.resource.get_resource_type_display }}
+                        </span>
+                        
+                        <form method="POST" action="{% url 'remove_bookmark' %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="resource_id" value="{{ bookmark.resource.id }}">
+                            <button type="submit" class="text-red-400 hover:text-red-300 transition-all duration-300 p-2 rounded-lg hover:bg-red-500/10 hover:shadow-glow" title="Remove bookmark">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <h3 class="text-lg font-semibold text-white mb-3 line-clamp-2 group-hover:text-accent-300 transition-colors">
+                        {{ bookmark.resource.title }}
+                    </h3>
+                    
+                    <p class="text-gray-400 text-sm mb-6 line-clamp-3 leading-relaxed">
+                        {{ bookmark.resource.summary }}
+                    </p>
+                    
+                    <div class="flex justify-between items-center">
+                        <div class="text-xs text-gray-500">
+                            <div class="font-medium px-2 py-1 bg-dark-700/50 rounded-lg mb-1">{{ bookmark.resource.source }}</div>
+                            <div class="text-gray-600">Saved {{ bookmark.created_at|date:"M d, Y" }}</div>
+                        </div>
+                        <a href="{{ bookmark.resource.link }}" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="bg-gradient-to-r from-accent-500 to-primary-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:from-accent-600 hover:to-primary-600 transition-all duration-300 shadow-glow hover:shadow-glow-lg transform hover:scale-105">
+                            <span class="flex items-center">
+                                View
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if bookmarks.has_other_pages %}
+            <div class="flex justify-center mt-12">
+                <nav class="flex items-center space-x-4">
+                    {% if bookmarks.has_previous %}
+                        <a href="?page={{ bookmarks.previous_page_number }}" 
+                           class="glass border border-accent-500/30 px-4 py-2 text-sm font-medium text-gray-300 rounded-xl hover:text-white hover:border-accent-400/50 hover:shadow-glow transition-all duration-300">
+                            ← Previous
+                        </a>
+                    {% endif %}
+                    
+                    <span class="glass border border-accent-500/30 px-4 py-2 text-sm font-medium text-accent-300 rounded-xl">
+                        Page {{ bookmarks.number }} of {{ bookmarks.paginator.num_pages }}
+                    </span>
+                    
+                    {% if bookmarks.has_next %}
+                        <a href="?page={{ bookmarks.next_page_number }}" 
+                           class="glass border border-accent-500/30 px-4 py-2 text-sm font-medium text-gray-300 rounded-xl hover:text-white hover:border-accent-400/50 hover:shadow-glow transition-all duration-300">
+                            Next →
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20">
+            <div class="relative">
+                <div class="text-9xl mb-8 animate-float">📖</div>
+                <div class="absolute inset-0 bg-gradient-to-r from-accent-500/10 to-primary-500/10 blur-2xl"></div>
+            </div>
+            <h3 class="text-3xl font-semibold text-white mb-6">
+                No bookmarks yet
+            </h3>
+            <p class="text-gray-400 mb-10 max-w-lg mx-auto text-lg leading-relaxed">
+                Start exploring academic resources and save the ones you find interesting. 
+                Your bookmarks will appear here for easy access later.
+            </p>
+            <a href="{% url 'home' %}" 
+               class="bg-gradient-to-r from-accent-500 to-primary-500 text-white px-8 py-4 rounded-2xl font-semibold hover:from-accent-600 hover:to-primary-600 transition-all duration-300 inline-flex items-center shadow-glow hover:shadow-glow-lg transform hover:scale-105">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Start Exploring
+            </a>
+            
+            <div class="mt-12 flex justify-center space-x-8 text-sm text-gray-500">
+                <span class="flex items-center"><span class="w-2 h-2 bg-blue-400 rounded-full mr-2"></span>Articles</span>
+                <span class="flex items-center"><span class="w-2 h-2 bg-red-400 rounded-full mr-2"></span>Videos</span>
+                <span class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>Papers</span>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
